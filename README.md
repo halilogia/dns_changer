@@ -1,177 +1,123 @@
 # Apex DNS Changer
 
-Popüler DNS sunucularını gecikme testleriyle karşılaştırıp tek tıkla değiştiren
-DNS yöneticisi ve ağ teşhis aracı. DoH ve IPv6 testi, teşhis raporu ve
-PyInstaller ile üretilen Windows `.exe` sürümü içerir.
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](pyproject.toml)
 
-## Özellikler
+**A cross-platform DNS manager and network diagnostics tool.** Benchmark popular DNS providers, switch adapter DNS settings in one click, run DoH and IPv6 probes, and generate machine-readable diagnostics reports—with a dark Tkinter GUI and standalone Windows executables.
 
-- Koyu temalı, tek ekranlı arayüz; gecikme testi sonucunda en hızlı DNS önerilir.
-- **DoH (DNS over HTTPS)** testi: RFC 8484 (POST ve GET) ve JSON API uçları.
-- **IPv6 testi**: yığın varlığı, genel adres, AAAA çözümleme ve ICMPv6 gecikmesi.
-- Çoklu bağlantı üzerinde toplu DNS değişikliği ve DHCP'ye sıfırlama.
-- Konsol teşhis raporu: DNS süreleri, DoH, IPv6, bağlantılar, paket kaybı, bant
-  genişliği ve en çok ağ kullanan işlemler.
-- JSON çıktı (`diagnostics-json`) ile otomasyona uygun çıktı.
+---
 
-## Kurulum
+## ✨ Features
+
+- **Latency Benchmarking & One-Click Switch**: Dark-themed single-screen GUI that benchmarks DNS servers and recommends the fastest provider.
+- **DoH (DNS over HTTPS) Testing**: Supports RFC 8484 (`POST` / `GET`) and JSON API endpoints.
+- **IPv6 Diagnostics**: Checks stack availability, global address presence, `AAAA` resolution, and ICMPv6 latency.
+- **Multi-Adapter & DHCP Reset**: Apply custom or preset DNS servers across multiple adapters or reset to DHCP.
+- **Console Diagnostics & Automation**: Full CLI for DNS timings, DoH, IPv6, active adapters, packet loss, bandwidth, top network-using processes, and JSON output (`diagnostics-json`).
+- **Bilingual (EN / TR)**: Automatic OS locale detection across GUI, CLI, and diagnostics reports (`--locale tr|en`).
+
+---
+
+## 🛠️ Tech Stack
+
+- **Language & UI**: Python 3.10+, Tkinter (`ttk`)
+- **Networking**: `requests`, `psutil`, `httpx[http2]` (optional for HTTP/2-only DoH endpoints like Quad9)
+- **Tooling & Packaging**: `ruff`, `unittest`, PyInstaller, Inno Setup (`packaging/apex_dns.iss`)
+
+---
+
+## 🚀 Installation & Quick Start
 
 ```bash
+git clone https://github.com/halilogia/dns_changer.git
+cd dns_changer
 python -m pip install -r requirements.txt
 ```
 
-Python 3.10+ gerekir. `httpx[http2]` olmadan da çalışır; yalnızca HTTP/2
-zorunlu DoH uçları (Quad9) hata döndürür.
-
-## Kullanım
+### CLI & GUI Usage
 
 ```bash
-python main.py                      # arayüzü başlatır (gerekirse yöneticiye yükseltir)
-python main.py diagnostics          # konsol teşhis raporu
-python main.py diagnostics --quick  # yavaş ölçümleri atlar
-python main.py diagnostics-json     # makine tarafından okunabilir rapor
-python main.py doh                  # DoH ve IPv6 testi
-python main.py adapters              # ağ bağlantılarını listeler
-python main.py ping 1.1.1.1         # gecikme ve paket kaybı
-python main.py speed                 # bant genişliği
-python main.py providers             # DNS sağlayıcı listesi
-python main.py --check-update        # yeni sürüm var mı kontrol eder
+python main.py                      # Launch GUI (auto-elevates to admin on Windows if needed)
+python main.py diagnostics          # Full console diagnostics report
+python main.py diagnostics --quick  # Skip slower measurements
+python main.py diagnostics-json     # Machine-readable JSON report
+python main.py doh                  # Run DoH and IPv6 probes
+python main.py adapters             # List network adapters
+python main.py ping 1.1.1.1         # Measure latency and packet loss
+python main.py speed                # Bandwidth test
+python main.py providers            # List built-in DNS providers
+python main.py --check-update       # Check for new GitHub releases
 ```
 
-`--locale tr|en` arayüz ve konsol dilini değiştirir. `dns_changer.py` geriye
-dönük uyum için korunmuş bir başlatıcıdır ve `main.py` dosyasına yönlendirir.
+> **Note:** Pass `--locale tr|en` to override the UI/CLI language, or `--no-elevation` when running from source without UAC elevation. `dns_changer.py` is kept as a backward-compatible launcher forwarding to `main.py`.
 
-## Ayarlar
+### Persistent Settings
 
-Tercihler JSON olarak saklanır ve uygulama kapandığında yazılır: son seçilen
-bağlantı ve sağlayıcı, özel DNS adresleri, pencere boyutu, dil ve güncelleme
-tercihi.
+Preferences (last adapter/provider, custom DNS, window geometry, locale, update settings) are saved as JSON:
 
-| Platform | Konum |
+| Platform | Path |
 | --- | --- |
-| Windows | `%APPDATA%\ApexDNSChanger\settings.json` |
-| macOS | `~/Library/Application Support/ApexDNSChanger/settings.json` |
-| Linux | `~/.config/ApexDNSChanger/settings.json` |
+| **Windows** | `%APPDATA%\ApexDNSChanger\settings.json` |
+| **macOS** | `~/Library/Application Support/ApexDNSChanger/settings.json` |
+| **Linux** | `~/.config/ApexDNSChanger/settings.json` |
 
-`APEX_DNS_CONFIG_DIR` ortam değişkeni konumu geçici olarak değiştirir. Bozuk
-veya okunamayan bir dosya sessizce varsayılanlara döner.
+Set `APEX_DNS_CONFIG_DIR` to override the configuration directory.
 
-## Dil
+---
 
-Arayüz, teşhis raporu ve CLI çıktısı Türkçe ve İngilizce sunulur. İlk açılışta
-işletim sistemi diline göre seçilir. `i18n/catalog.py` her iki dili de içerir;
-iki katalogun anahtar ve yer tutucu kümesinin eşleştiği testlerle doğrulanır.
+## 🖥️ Platform Support
 
-## Yapı
-
-```
-main.py              komut satırı giriş noktası
-core/                iş mantığı (GUI bağımsız)
-  system.py          platform tespiti, gizli alt süreç, ping ayrıştırma
-  providers.py       DNS sağlayıcı kataloğu (tek doğru kaynak)
-  resolver.py        UDP DNS, DoH ve IPv6 probları (yalnızca standart kütüphane)
-  dns_service.py     bağlantı keşfi ve DNS okuma/yazma, platform arka uçları
-  elevation.py       yönetici tespiti ve UAC akışı
-  settings.py        kalıcı kullanıcı tercihleri
-  updater.py         GitHub sürüm kontrolü
-i18n/                çeviri katalogları ve t() işlevi
-ui/                  tkinter katmanı
-  theme.py           renkler, yazı tipleri, ttk stilleri
-  widgets.py         DnsCard, ProviderList, AdapterBar, CustomDnsForm, StatusFooter
-  details.py         bağlantı detayları penceresi
-  app.py             pencere denetleyicisi
-diagnostics/         konsol teşhisi
-  speedtest.py       bant genişliği, ping, işlem başına ağ kullanımı
-  netusage.py        ağ kullanımı örneklemesi
-  report.py          metin ve JSON rapor üretimi
-packaging/           PyInstaller spec, UAC manifesti, ikon, build ve imzalama
-tools/               ikon üretimi, manifest doğrulama, arayüz teşhisi
-tests/               birim testleri (çapraz platform)
-```
-
-`core` katmanı hiçbir GUI veya Windows'a özgü içe aktarma barındırmaz; bu
-sayede Linux ve macOS üzerinde de içe aktarılabilir ve test edilebilir.
-
-## Platform desteği
-
-| İşlem | Windows | Linux | macOS |
+| Operation | Windows | Linux | macOS |
 | --- | --- | --- | --- |
-| Bağlantı listeleme | PowerShell (`Get-NetAdapter`) | `nmcli` | `resolv.conf` |
-| DNS okuma | ✅ | ✅ | ✅ (salt okunur) |
-| DNS yazma / sıfırlama | ✅ | ✅ | ❌ desteklenmiyor |
+| **Adapter Discovery** | PowerShell (`Get-NetAdapter`) | `nmcli` | `resolv.conf` |
+| **Read DNS** | ✅ | ✅ | ✅ (read-only) |
+| **Write / Reset DNS** | ✅ | ✅ | ❌ Not supported |
 
-macOS ve BSD'de çözümleyici yapılandırması sistem geneli bir ağ tercihidir;
-uygulama yazma işlemini açıkça reddeder. DNS testleri her yerde çalışır.
+DNS benchmarking and network diagnostics work on all three platforms.
 
-## Windows .exe üretimi
+---
+
+## 📦 Building Windows Executables & Running Tests
 
 ```powershell
-pwsh -File packaging/build.ps1        # ilk çalıştırmada .venv-build oluşturulur
-pwsh -File packaging/build.ps1 -Clean # sıfırdan derleme
-```
+# Build ApexDNSChanger.exe (requireAdministrator) & ApexDNSDiagnostics.exe (asInvoker)
+pwsh -File packaging/build.ps1
+pwsh -File packaging/build.ps1 -Clean
 
-İki yürütülebilir üretilir:
-
-- `ApexDNSChanger.exe` — pencere uygulaması, gömülü `requireAdministrator`
-  manifesti sayesinde UAC istemiyle DNS değiştirebilir.
-- `ApexDNSDiagnostics.exe` — konsol uygulaması, `asInvoker`; teşhis raporu
-  yönetici istemi tetiklemez.
-
-UAC seviyesini doğrulamak için:
-
-```bash
+# Verify UAC manifest levels
 python tools/check_manifest.py dist/ApexDNSChanger.exe dist/ApexDNSDiagnostics.exe
 ```
 
-### İmzalama
-
-İmzasız ikili dosyalar ilk çalıştırmada SmartScreen uyarısı gösterir.
-`build.ps1` derlemeden sonra `packaging/sign.ps1` çağırır; sertifika yoksa
-adımlar sessizce atlanır. Sertifika parmak izi `APEX_CERT_THUMBPRINT`
-ortam değişkeni veya `-Thumbprint` ile verilir:
-
-```powershell
-$env:APEX_CERT_THUMBPRINT = "0123456789ABCDEF..."
-pwsh -File packaging/build.ps1
-pwsh -File packaging/sign.ps1 -Path dist -RequireSignature   # CI'da zorunlu kıl
-```
-
-`signtool.exe` varsa o kullanılır, yoksa `Set-AuthenticodeSignature`'a düşer.
-
-### Kurulum paketi
-
-```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" packaging\apex_dns.iss
-```
-
-İki görevi isteğe bağlıdır: masaüstü kısayolu ve otomatik güncelleme kontrolü.
-Kısayol yönetici yetkisi gerektirmez; yükseltme exe içindeki
-`requireAdministrator` manifesti üzerinden gelir.
-
-Kaynak kodla çalışırken UAC yükseltmesi `core/elevation.py` tarafından yapılır;
-`--no-elevation` ile atlanabilir.
-
-## Testler
+Optional code signing via `APEX_CERT_THUMBPRINT` and `packaging/sign.ps1`, plus Inno Setup installer via `packaging/apex_dns.iss`.
 
 ```bash
+# Run cross-platform unit tests & linter
 python -m unittest discover -s tests -t .
 python -m ruff check .
 ```
 
-Testler ağ bağlantısı gerektirmez; tüm platformlarda çalışır.
+---
 
-## Proje durumu
+## 📂 Project Structure
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — katmanlar ve dokunulmaz mimari kurallar
-- [DESIGN.md](DESIGN.md) — renk, tipografi ve bileşen token'ları
-- [KNOWLEDGE.md](KNOWLEDGE.md) — mimari değişmezler, tuzaklar ve dersler
-- [TASKS.md](TASKS.md) — aktif işler, backlog ve tamamlananlar
-- [AGENTS.md](AGENTS.md) — ajan rolleri, kodlama kuralları ve doğrulama
-- [CHANGELOG.md](CHANGELOG.md) — sürüm 2.0.0'daki tüm değişiklikler
-- [ROADMAP.md](ROADMAP.md) — planlanan çalışmalar
-- [SKILLS.md](SKILLS.md) — geliştirici standartları ve DoD
-- [LICENSE](LICENSE) — MIT
+```text
+dns_changer/
+├── main.py             # CLI & application entrypoint
+├── core/               # GUI-independent business logic (system, providers, resolver, dns_service, elevation, settings, updater)
+├── ui/                 # Tkinter layer (theme, widgets, details, app)
+├── diagnostics/        # Console diagnostics (speedtest, netusage, report)
+├── i18n/               # EN/TR translation catalogs
+├── packaging/          # PyInstaller spec, UAC manifest, Inno Setup script, build & sign scripts
+├── tools/              # Icon generator, manifest checker, UI diagnostics
+├── tests/              # Cross-platform unit tests
+├── ARCHITECTURE.md     # Layer boundaries & architectural rules
+└── DESIGN.md           # Color, typography & component tokens
+```
 
-## Lisans
+---
 
-Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
