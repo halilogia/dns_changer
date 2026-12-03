@@ -13,6 +13,12 @@ Completes the v2.1 roadmap. Not yet pushed to a release.
 
 ### Added
 
+**Documentation**
+- `DESIGN.md`: two-layer design system (YAML tokens plus component rules)
+  derived from `ui/theme.py`, covering colours, typography, spacing, card,
+  badge, footer and details-window recipes, and the do/don't list that keeps
+  the dark UI from drifting between sessions.
+
 **Localization**
 - `i18n` package with Turkish and English catalogs covering the UI, the
   diagnostics report and the CLI. 150 keys, with a test asserting both

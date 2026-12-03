@@ -162,8 +162,14 @@ Testler ağ bağlantısı gerektirmez; tüm platformlarda çalışır.
 
 ## Proje durumu
 
+- [ARCHITECTURE.md](ARCHITECTURE.md) — katmanlar ve dokunulmaz mimari kurallar
+- [DESIGN.md](DESIGN.md) — renk, tipografi ve bileşen token'ları
+- [KNOWLEDGE.md](KNOWLEDGE.md) — mimari değişmezler, tuzaklar ve dersler
+- [TASKS.md](TASKS.md) — aktif işler, backlog ve tamamlananlar
+- [AGENTS.md](AGENTS.md) — ajan rolleri, kodlama kuralları ve doğrulama
 - [CHANGELOG.md](CHANGELOG.md) — sürüm 2.0.0'daki tüm değişiklikler
 - [ROADMAP.md](ROADMAP.md) — planlanan çalışmalar
+- [SKILLS.md](SKILLS.md) — geliştirici standartları ve DoD
 - [LICENSE](LICENSE) — MIT
 
 ## Lisans
